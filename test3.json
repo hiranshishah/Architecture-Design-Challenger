@@ -1,0 +1,3 @@
+ {
+    "description": "  Static marketing website on S3 with CloudFront CDN.No backend or database. Route53 DNS. SSL via ACM.1000 daily visitors. Content updated weekly via CI/CD."
+ }

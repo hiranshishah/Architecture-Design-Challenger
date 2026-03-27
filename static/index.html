@@ -1,0 +1,402 @@
+ <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Architecture Decision Challenger</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f0f1a;
+        color: #e0e0e0;
+        min-height: 100vh;
+        padding: 30px 20px;
+      }
+
+      .container { max-width: 900px; margin: 0 auto; }
+
+      h1 {
+        text-align: center;
+        font-size: 2rem;
+        color: #ff4d4d;
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #888;
+        margin-bottom: 30px;
+        font-size: 0.95rem;
+      }
+
+      .input-card {
+        background: #1a1a2e;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+        border: 1px solid #2a2a4a;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: #aaa;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      textarea {
+        width: 100%;
+        background: #0f0f1a;
+        border: 1px solid #2a2a4a;
+        border-radius: 8px;
+        color: #e0e0e0;
+        padding: 12px;
+        font-size: 0.95rem;
+        resize: vertical;
+        font-family: inherit;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: #ff4d4d;
+      }
+
+      .gap { margin-bottom: 16px; }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        background: #ff4d4d;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      button:hover { background: #e03333; }
+      button:disabled { background: #555; cursor: not-allowed; }
+
+      .loading {
+        text-align: center;
+        color: #ff4d4d;
+        padding: 20px;
+        display: none;
+        font-size: 1rem;
+      }
+
+      /* Risk Score Banner */
+      .risk-banner {
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .risk-banner.low    { background: #1a3a1a; border: 1px solid #2d7a2d; }
+      .risk-banner.medium { background: #3a2a00; border: 1px solid #cc8800; }
+      .risk-banner.high   { background: #3a0000; border: 1px solid #cc0000; }
+
+      .risk-score {
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1;
+      }
+
+      .risk-label { font-size: 0.85rem; color: #aaa; margin-top: 4px; }
+
+      .verdict {
+        margin-top: 12px;
+        font-size: 1.05rem;
+        font-style: italic;
+        color: #ffcccc;
+      }
+
+      /* Kill Shot */
+      .kill-shot-card {
+        background: #2a0000;
+        border: 1px solid #cc0000;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .kill-shot-title {
+        color: #ff4d4d;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+
+      .kill-shot-text { font-size: 1rem; line-height: 1.6; }
+
+      /* Summary */
+      .summary-card {
+        background: #1a1a2e;
+        border: 1px solid #2a2a4a;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .section-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #888;
+        margin-bottom: 10px;
+      }
+
+      /* Sections Grid */
+      .sections-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      @media (max-width: 600px) {
+        .sections-grid { grid-template-columns: 1fr; }
+      }
+
+      .section-card {
+        background: #1a1a2e;
+        border: 1px solid #2a2a4a;
+        border-radius: 12px;
+        padding: 20px;
+        display: none;
+      }
+
+      .item {
+        background: #0f0f1a;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-left: 3px solid #ff4d4d;
+      }
+
+      .item:last-child { margin-bottom: 0; }
+
+      .item-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 4px;
+        color: #fff;
+      }
+
+      .item-sub {
+        font-size: 0.85rem;
+        color: #aaa;
+        line-height: 1.5;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .badge.high   { background: #4a0000; color: #ff6b6b; }
+      .badge.medium { background: #3a2a00; color: #ffaa00; }
+      .badge.low    { background: #0a2a0a; color: #66cc66; }
+
+      .error-card {
+        background: #2a0000;
+        border: 1px solid #cc0000;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+        display: none;
+        color: #ff6b6b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>⚔️ Architecture Decision Challenger</h1>
+      <p class="subtitle">Submit your architecture — get brutally honest feedback from a senior engineer AI</p>
+
+      <!-- Input Form -->
+      <div class="input-card">
+        <div class="gap">
+          <label>Architecture Description *</label>
+          <textarea id="description" rows="6"
+            placeholder="Describe your system architecture... e.g. React frontend calls a Node.js REST API. The API writes
+  to a single PostgreSQL database. Redis for session storage. Deployed on one AWS EC2 instance. Expected 100,000 daily
+  users."></textarea>
+        </div>
+        <div class="gap">
+          <label>Additional Context (optional)</label>
+          <textarea id="context" rows="2"
+            placeholder="Team size, scale targets, deadlines... e.g. Team of 3 developers, launching in 2
+  months"></textarea>
+        </div>
+        <button id="submitBtn" onclick="submitChallenge()">⚔️ Challenge This Architecture</button>
+      </div>
+
+      <div class="loading" id="loading">🤔 Analyzing architecture... this may take 10-20 seconds</div>
+      <div class="error-card" id="errorCard"></div>
+
+      <!-- Risk Score Banner -->
+      <div class="risk-banner" id="riskBanner">
+        <div class="risk-score" id="riskScore"></div>
+        <div class="risk-label">OVERALL RISK SCORE (out of 10)</div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+
+      <!-- Kill Shot -->
+      <div class="kill-shot-card" id="killShotCard">
+        <div class="kill-shot-title">💀 Kill Shot — Most Critical Risk</div>
+        <div class="kill-shot-text" id="killShot"></div>
+      </div>
+
+      <!-- Architecture Summary -->
+      <div class="summary-card" id="summaryCard">
+        <div class="section-title">📋 Architecture Understood</div>
+        <div id="archSummary"></div>
+      </div>
+
+      <!-- Grid Sections -->
+      <div class="sections-grid">
+        <div class="section-card" id="failureCard">
+          <div class="section-title">💥 Failure Modes</div>
+          <div id="failureModes"></div>
+        </div>
+        <div class="section-card" id="assumptionsCard">
+          <div class="section-title">🔍 Hidden Assumptions</div>
+          <div id="hiddenAssumptions"></div>
+        </div>
+        <div class="section-card" id="bottlenecksCard">
+          <div class="section-title">⚡ Scalability Bottlenecks</div>
+          <div id="bottlenecks"></div>
+        </div>
+        <div class="section-card" id="questionsCard">
+          <div class="section-title">❓ Review Questions</div>
+          <div id="reviewQuestions"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function submitChallenge() {
+        const description = document.getElementById('description').value.trim();
+        const context = document.getElementById('context').value.trim();
+
+        if (!description || description.length < 50) {
+          alert('Please provide a more detailed architecture description.');
+          return;
+        }
+
+        // Reset UI
+        hideAllResults();
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('errorCard').style.display = 'none';
+
+        try {
+          const response = await fetch('/challenge', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description, context: context || null })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.detail || 'Unknown error');
+          }
+
+          displayResults(data.challenge_report);
+
+        } catch (err) {
+          const errCard = document.getElementById('errorCard');
+          errCard.textContent = '❌ Error: ' + err.message;
+          errCard.style.display = 'block';
+        } finally {
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('submitBtn').disabled = false;
+        }
+      }
+
+      function hideAllResults() {
+        ['riskBanner','killShotCard','summaryCard',
+         'failureCard','assumptionsCard','bottlenecksCard','questionsCard']
+          .forEach(id => document.getElementById(id).style.display = 'none');
+      }
+
+      function displayResults(report) {
+        // Risk Banner
+        const score = report.overall_risk_score;
+        const banner = document.getElementById('riskBanner');
+        banner.className = 'risk-banner ' + (score >= 7 ? 'high' : score >= 4 ? 'medium' : 'low');
+        document.getElementById('riskScore').textContent = score + '/10';
+        document.getElementById('verdict').textContent = '"' + report.verdict + '"';
+        banner.style.display = 'block';
+
+        // Kill Shot
+        document.getElementById('killShot').textContent = report.kill_shot;
+        document.getElementById('killShotCard').style.display = 'block';
+
+        // Summary
+        document.getElementById('archSummary').textContent = report.architecture_summary;
+        document.getElementById('summaryCard').style.display = 'block';
+
+        // Failure Modes
+        const fmHtml = report.failure_modes.map(f => `
+          <div class="item">
+            <span class="badge ${f.probability.toLowerCase()}">${f.probability}</span>
+            <div class="item-title">${f.title}</div>
+            <div class="item-sub">${f.description}</div>
+            <div class="item-sub" style="margin-top:6px; color:#ff9999">
+              💥 ${f.blast_radius}
+            </div>
+          </div>`).join('');
+        document.getElementById('failureModes').innerHTML = fmHtml;
+        document.getElementById('failureCard').style.display = 'block';
+
+        // Hidden Assumptions
+        const haHtml = report.hidden_assumptions.map(a => `
+          <div class="item">
+            <div class="item-title">${a.assumption}</div>
+            <div class="item-sub" style="color:#ffaa88">⚠️ ${a.risk_if_wrong}</div>
+          </div>`).join('');
+        document.getElementById('hiddenAssumptions').innerHTML = haHtml;
+        document.getElementById('assumptionsCard').style.display = 'block';
+
+        // Bottlenecks
+        const bnHtml = report.scalability_bottlenecks.map(b => `
+          <div class="item">
+            <div class="item-title">${b.component}</div>
+            <div class="item-sub" style="color:#ffaa00">Breaks at: ${b.breaks_at}</div>
+            <div class="item-sub">${b.reason}</div>
+            <div class="item-sub" style="color:#66cc66; margin-top:4px">✅ ${b.mitigation}</div>
+          </div>`).join('');
+        document.getElementById('bottlenecks').innerHTML = bnHtml;
+        document.getElementById('bottlenecksCard').style.display = 'block';
+
+        // Review Questions
+        const rqHtml = report.review_questions.map(q => `
+          <div class="item">
+            <div class="item-title">${q.question}</div>
+            <div class="item-sub">${q.why_it_matters}</div>
+          </div>`).join('');
+        document.getElementById('reviewQuestions').innerHTML = rqHtml;
+        document.getElementById('questionsCard').style.display = 'block';
+      }
+    </script>
+  </body>
+  </html>
+  

@@ -1,0 +1,4 @@
+ {
+    "description": " Internal HR portal for 200 employees. Node.js on Elastic Beanstalk with 2 instances behind ALB. RDS PostgreSQL Multi-AZ with daily backups.Redis ElastiCache for sessions. HTTPS with Okta SSO. CloudWatch monitoring with email alerts.",
+    "context": "Team of 10 developers, launching in 9 months"
+}

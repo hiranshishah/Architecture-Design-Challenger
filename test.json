@@ -1,0 +1,5 @@
+
+  {
+    "description": "We are building an e-commerce platform. React frontend calls a Node.js REST API. The API writes to a single PostgreSQL database. Redis for session storage. Everything on one AWS EC2 instance. Expected 100000 daily users.",
+    "context": "Team of 3 developers, launching in 2 months"
+}
